@@ -97,10 +97,38 @@ public abstract class GeometryBase {
         }
     }
 
-    protected record Circle(double x, double y, double radius) implements GeometryObject {
+    protected record Circle(
+        double x,
+        double y,
+        double radius,
+        Color colorOverride,
+        boolean collisionsEnabled
+    ) implements GeometryObject {
+        protected Circle(double x, double y, double radius) {
+            this(x, y, radius, null, true);
+        }
+
+        protected Circle(double x, double y, double radius, Color colorOverride) {
+            this(x, y, radius, colorOverride, true);
+        }
+
+        protected Circle(double x, double y, double radius, boolean collisionsEnabled) {
+            this(x, y, radius, null, collisionsEnabled);
+        }
+
+        protected Circle {
+            colorOverride = colorOverride == null ? null : new Color(colorOverride);
+        }
+
         @Override
         public PhysicsObject spawn(Color color) {
-            return spawnStaticObject(x, y, new CircleShape(radius), color, true);
+            return spawnStaticObject(
+                x,
+                y,
+                new CircleShape(radius),
+                colorOverride == null ? color : colorOverride,
+                collisionsEnabled
+            );
         }
     }
 }

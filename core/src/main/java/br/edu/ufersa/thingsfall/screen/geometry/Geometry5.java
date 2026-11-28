@@ -1,82 +1,46 @@
 package br.edu.ufersa.thingsfall.screen.geometry;
 
+import br.edu.ufersa.thingsfall.common.DynamicArray;
 import br.edu.ufersa.thingsfall.math.Vector2;
 import com.badlogic.gdx.graphics.Color;
 
-import br.edu.ufersa.thingsfall.common.DynamicArray;
-
 public final class Geometry5 extends GeometryBase {
     public Geometry5() {
-        this(Color.valueOf("a0a0a0"));
+        this(Color.valueOf("5c677d"));
     }
 
     public Geometry5(Color color) {
         super(color, DynamicArray.of(
-            // Ground
-            new Polygon(-25.6, -0.2, DynamicArray.of(
-                new Vector2(0, 0),
-                new Vector2(51.2, 0),
-                new Vector2(51.2, 0.2),
-                new Vector2(0, 0.2)
+            // Flat conveyor shifted left
+            new Polygon(-19.0, 3.75, DynamicArray.of(
+                new Vector2(0.0, 0.0), new Vector2(12.0, 0.0), new Vector2(12.0, 1.5), new Vector2(0.0, 1.5)
             )),
 
-            // Left vertical wall
-            new Polygon(-22.1, 0, DynamicArray.of(
-                new Vector2(0, 0),
-                new Vector2(0.2, 0),
-                new Vector2(0.2, 16.7),
-                new Vector2(0, 16.7)
+            // Tree stump
+            new Polygon(-8.5, 5.25, DynamicArray.of(
+                new Vector2(0.0, 0.0), new Vector2(1.0, 0.0), new Vector2(1.0, 0.5), new Vector2(0.0, 0.5)
+            ), Color.valueOf("a67c5b")),
+
+            // Seesaw pivot anchor
+            new Circle(2.5, 0.0, 0.85, true),
+
+            // Tall divider wall
+            new Polygon(11.25, -4.5, DynamicArray.of(
+                new Vector2(0.0, 0.0), new Vector2(1.50, 0.0), new Vector2(1.50, 12.0), new Vector2(0.0, 12.0)
             )),
 
-            // Second vertical wall
-            new Polygon(-9.3, 0, DynamicArray.of(
-                new Vector2(0, 0),
-                new Vector2(0.2, 0),
-                new Vector2(0.2, 16.4),
-                new Vector2(0, 16.4)
+            // Tall victory area wall
+            new Polygon(27.25, -4.5, DynamicArray.of(
+                new Vector2(0.0, 0.0), new Vector2(1.50, 0.0), new Vector2(1.50, 48.0), new Vector2(0.0, 48.0)
             )),
 
-            // Third vertical wall
-            new Polygon(5.2, 0, DynamicArray.of(
-                new Vector2(0, 0),
-                new Vector2(0.2, 0),
-                new Vector2(0.2, 15.8),
-                new Vector2(0, 15.8)
-            )),
-
-            // Right vertical wall
-            new Polygon(17.5, 0, DynamicArray.of(
-                new Vector2(0, 0),
-                new Vector2(0.2, 0),
-                new Vector2(0.2, 15.45),
-                new Vector2(0, 15.45)
-            )),
-
-            // Upper horizontal platform
-            new Polygon(5.3, 12.3, DynamicArray.of(
-                new Vector2(0, 0),
-                new Vector2(7.5, 0),
-                new Vector2(7.5, 0.2),
-                new Vector2(0, 0.2)
-            )),
-
-            // Lower horizontal platform
-            new Polygon(10.45, 6.05, DynamicArray.of(
-                new Vector2(0, 0),
-                new Vector2(7.15, 0),
-                new Vector2(7.15, 0.2),
-                new Vector2(0, 0.2)
-            )),
-
-            // Row of circles resting along the upper section
-            new Circle(-8.3, 15.35, 1),
-            new Circle(-6.75, 14.65, 1),
-            new Circle(-5.2, 14.0, 1),
-            new Circle(-3.45, 13.55, 1),
-            new Circle(-1.75, 13.55, 1),
-            new Circle(0.0, 13.7, 1),
-            new Circle(1.9, 14.0, 1),
-            new Circle(4.0, 14.65, 1.2)
+            // Circular end caps
+            new Circle(-19.0, 4.5, 0.75),
+            new Circle(-7.0, 4.5, 0.75),
+            new Circle(12.0, 7.5, 0.75),
+            new Circle(12.0, -4.5, 0.75),
+            new Circle(28.0, 43.5, 0.75),
+            new Circle(28.0, -4.5, 0.75)
         ));
     }
 }

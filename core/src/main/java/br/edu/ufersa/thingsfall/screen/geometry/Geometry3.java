@@ -1,4 +1,3 @@
-
 package br.edu.ufersa.thingsfall.screen.geometry;
 
 import br.edu.ufersa.thingsfall.common.DynamicArray;
@@ -6,143 +5,54 @@ import br.edu.ufersa.thingsfall.math.Vector2;
 import com.badlogic.gdx.graphics.Color;
 
 public final class Geometry3 extends GeometryBase {
-
-    private static final double SCALE = 20.0;
-    private static final double ORIGIN_X = 378.0;
-    private static final double ORIGIN_Y = 600.0;
-    private static final double LINE_WIDTH = 5.0;
-
     public Geometry3() {
-        this(Color.valueOf("a0a0a0"));
+        this(Color.valueOf("5c677d"));
     }
 
     public Geometry3(Color color) {
-        super(color, createObjects());
-    }
+        super(color, DynamicArray.of(
+            // Tall straight left wall up to y = 11.5
+            new Polygon(-7.0, -2.0, DynamicArray.of(
+                new Vector2(0.0, 0.0), new Vector2(1.5, 0.0), new Vector2(1.5, 13.5), new Vector2(0.0, 13.5)
+            )),
 
-    private static DynamicArray<GeometryObject> createObjects() {
-        DynamicArray<GeometryObject> objects = DynamicArray.of();
+            // Exact 6-segment 90-degree circular arc centered at (-4.0, 11.5), inner R = 1.5, outer R = 3.0
+            new Polygon(-7.0, 11.5, DynamicArray.of(
+                new Vector2(0.0, 0.0), new Vector2(1.5, 0.0), new Vector2(1.5511, 0.3882), new Vector2(0.1022, 0.7765)
+            )),
+            new Polygon(-6.8978, 12.2765, DynamicArray.of(
+                new Vector2(0.0, 0.0), new Vector2(1.4489, -0.3883), new Vector2(1.5987, -0.0265), new Vector2(0.3000, 0.7235)
+            )),
+            new Polygon(-6.5978, 13.0000, DynamicArray.of(
+                new Vector2(0.0, 0.0), new Vector2(1.2987, -0.7500), new Vector2(1.5371, -0.4393), new Vector2(0.4765, 0.6213)
+            )),
+            new Polygon(-6.1213, 13.6213, DynamicArray.of(
+                new Vector2(0.0, 0.0), new Vector2(1.0606, -1.0606), new Vector2(1.3713, -0.8222), new Vector2(0.6213, 0.4765)
+            )),
+            new Polygon(-5.5000, 14.0978, DynamicArray.of(
+                new Vector2(0.0, 0.0), new Vector2(0.7500, -1.2987), new Vector2(1.1118, -1.1489), new Vector2(0.7235, 0.3000)
+            )),
+            new Polygon(-4.7765, 14.3978, DynamicArray.of(
+                new Vector2(0.0, 0.0), new Vector2(0.3882, -1.4489), new Vector2(0.7765, -1.3978), new Vector2(0.7765, 0.1022)
+            )),
 
-        // Left building
-        frame(objects, 70, 156, 150, 444);
+            // Horizontal extension at the top of the curve (y = 13.0..14.5)
+            new Polygon(-4.0, 13.0, DynamicArray.of(
+                new Vector2(0.0, 0.0), new Vector2(2.0, 0.0), new Vector2(2.0, 1.5), new Vector2(0.0, 1.5)
+            )),
 
-        // Middle building
-        frame(objects, 277, 133, 167, 467);
+            // Circular cap at the horizontal end
+            new Circle(-2.0, 13.75, 0.75),
 
-        // Right building
-        frame(objects, 498, 199, 188, 401);
+            // Straight bottom floor
+            new Polygon(-5.5, -2.0, DynamicArray.of(
+                new Vector2(0.0, 0.0), new Vector2(6.5, 0.0), new Vector2(6.5, 1.5), new Vector2(0.0, 1.5)
+            )),
 
-        // Left building windows
-        double[][] leftWindows = {
-            {90, 183, 40, 41},
-            {149, 182, 50, 43},
-
-            {89, 256, 47, 43},
-            {154, 256, 40, 43},
-
-            {90, 333, 41, 42},
-            {149, 332, 50, 44},
-
-            {89, 407, 46, 42},
-            {154, 407, 39, 42},
-
-            {91, 477, 40, 41},
-            {150, 476, 50, 42},
-
-            {90, 550, 42, 44},
-            {155, 550, 43, 44}
-        };
-
-        for (double[] window : leftWindows) {
-            frame(objects, window[0], window[1], window[2], window[3]);
-        }
-
-        // Middle building windows
-        double[][] middleWindows = {
-            {300, 162, 50, 61},
-            {366, 279, 47, 70},
-            {304, 426, 51, 80}
-        };
-
-        for (double[] window : middleWindows) {
-            frame(objects, window[0], window[1], window[2], window[3]);
-        }
-
-        // Right building windows
-        double[][] rightWindows = {
-            {529, 239, 48, 50},
-            {596, 238, 59, 52},
-
-            {528, 323, 56, 53},
-            {602, 324, 46, 51},
-
-            {529, 411, 48, 50},
-            {596, 410, 59, 52},
-
-            {528, 495, 56, 52},
-            {602, 496, 46, 51}
-        };
-
-        for (double[] window : rightWindows) {
-            frame(objects, window[0], window[1], window[2], window[3]);
-        }
-
-        return objects;
-    }
-
-    /**
-     * Creates a hollow rectangular outline using four polygons.
-     *
-     * Coordinates are given in image-space pixels, with the
-     * origin at the center-bottom of the reference image.
-     */
-    private static void frame(
-        DynamicArray<GeometryObject> objects,
-        double x,
-        double y,
-        double width,
-        double height
-    ) {
-        double thickness = LINE_WIDTH / SCALE;
-
-        double px = (x - ORIGIN_X) / SCALE;
-        double py = (ORIGIN_Y - y - height) / SCALE;
-
-        double w = width / SCALE;
-        double h = height / SCALE;
-
-        // Bottom edge
-        objects.add(rectangle(px, py, w, thickness));
-
-        // Top edge
-        objects.add(rectangle(px, py + h - thickness, w, thickness));
-
-        // Left edge
-        objects.add(rectangle(px, py + thickness, thickness, h - 2 * thickness));
-
-        // Right edge
-        objects.add(rectangle(
-            px + w - thickness,
-            py + thickness,
-            thickness,
-            h - 2 * thickness
-        ));
-    }
-
-    /**
-     * Creates a rectangular polygon.
-     */
-    private static Polygon rectangle(
-        double x,
-        double y,
-        double width,
-        double height
-    ) {
-        return new Polygon(x, y, DynamicArray.of(
-            new Vector2(0, 0),
-            new Vector2(width, 0),
-            new Vector2(width, height),
-            new Vector2(0, height)
+            // Right wall
+            new Polygon(1.0, -2.0, DynamicArray.of(
+                new Vector2(0.0, 0.0), new Vector2(1.5, 0.0), new Vector2(1.5, 12.0), new Vector2(0.0, 12.0)
+            ))
         ));
     }
 }

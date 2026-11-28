@@ -32,11 +32,11 @@ public class LevelSandboxScreen extends LevelScreenBase {
         physicsOptionsTable.row().padTop(12);
         physicsOptionsTable.add(velocityReductionButton).width(300).height(50);
         physicsOptionsTable.row().padTop(12);
+        physicsOptionsTable.add(dragObjectButton).width(300).height(50);
+        physicsOptionsTable.row().padTop(12);
         physicsOptionsTable.add(impulseButton).width(300).height(50);
         physicsOptionsTable.row().padTop(12);
         physicsOptionsTable.add(impulseScalingButton).width(300).height(50);
-        physicsOptionsTable.row().padTop(12);
-        physicsOptionsTable.add(dragObjectButton).width(300).height(50);
         physicsOptionsTable.row().padTop(12);
         physicsOptionsTable.add(revoluteConstraintButton).width(300).height(50);
     }

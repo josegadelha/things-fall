@@ -13,6 +13,8 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 
 public class Level5Screen extends LevelScreenBase {
+    private final PhysicsObject treeLeaves;
+
     public Level5Screen(Game game) {
         this(game, new SimulationHistory());
     }
@@ -26,11 +28,10 @@ public class Level5Screen extends LevelScreenBase {
         TextButton dragObjectButton = SimulationButtons.createDragObjectButton(skin, simulationInputController);
         TextButton impulseButton = SimulationButtons.createImpulseButton(skin, simulationInputController);
         TextButton revoluteConstraintButton = SimulationButtons.createRevoluteConstraintButton(skin, simulationInputController);
-        TextButton impulseScalingButton = SimulationButtons.createImpulseScalingButton(skin, simulationInputController);
         TextButton startButton = SimulationButtons.createStartRestartButton(
             skin,
             physicsWorld,
-            this::onSimulationStarted,
+            this::startLevel,
             () -> restartLevel(new Level5Screen(game, simulationInputController.getHistory()))
         );
         configureNavigation(startButton);
@@ -42,38 +43,86 @@ public class Level5Screen extends LevelScreenBase {
         );
 
         physicsOptionsTable.row().padTop(12);
-        physicsOptionsTable.add(impulseButton).width(300).height(50);
-        physicsOptionsTable.row().padTop(12);
-        physicsOptionsTable.add(impulseScalingButton).width(300).height(50);
-        physicsOptionsTable.row().padTop(12);
         physicsOptionsTable.add(dragObjectButton).width(300).height(50);
+        physicsOptionsTable.row().padTop(12);
+        physicsOptionsTable.add(impulseButton).width(300).height(50);
         physicsOptionsTable.row().padTop(12);
         physicsOptionsTable.add(revoluteConstraintButton).width(300).height(50);
 
-        PhysicsObject ball = new PhysicsObject(
-            -15, 5,
+        PhysicsObject square = new PhysicsObject(
+            -17.0, 6.5,
             false,
-            1.0,
-            1.0,
+            .25,
+            0.25,
             Color.valueOf("a8d8b0"),
             true,
-            // body
-            new CircleShape(0.5, new Vector2(0, 0)),
-
-            // 6 triangles: base on the circumference, tip toward the center
-            new ConvexPolygonShape(new Vector2(0.4830, -0.1294), new Vector2(0.4830, 0.1294), new Vector2(0.15, 0.0)),
-            new ConvexPolygonShape(new Vector2(0.3536, 0.3536), new Vector2(0.1294, 0.4830), new Vector2(0.075, 0.1299)),
-            new ConvexPolygonShape(new Vector2(-0.1294, 0.4830), new Vector2(-0.3536, 0.3536), new Vector2(-0.075, 0.1299)),
-            new ConvexPolygonShape(new Vector2(-0.4830, 0.1294), new Vector2(-0.4830, -0.1294), new Vector2(-0.15, 0.0)),
-            new ConvexPolygonShape(new Vector2(-0.3536, -0.3536), new Vector2(-0.1294, -0.4830), new Vector2(-0.075, -0.1299)),
-            new ConvexPolygonShape(new Vector2(0.1294, -0.4830), new Vector2(0.3536, -0.3536), new Vector2(0.075, -0.1299))
+            new ConvexPolygonShape(
+                new Vector2(-0.5, -0.5), new Vector2(0.5, -0.5),
+                new Vector2(0.5, 0.5), new Vector2(-0.5, 0.5)
+            ),
+            new ConvexPolygonShape(new Vector2(0.45, 0.20), new Vector2(0.20, 0.45), new Vector2(0.16, 0.16)),
+            new ConvexPolygonShape(new Vector2(-0.20, 0.45), new Vector2(-0.45, 0.20), new Vector2(-0.16, 0.16)),
+            new ConvexPolygonShape(new Vector2(-0.45, -0.20), new Vector2(-0.20, -0.45), new Vector2(-0.16, -0.16)),
+            new ConvexPolygonShape(new Vector2(0.20, -0.45), new Vector2(0.45, -0.20), new Vector2(0.16, -0.16))
         );
-        ball.renderDetails = false;
-        physicsWorld.objects.add(ball);
-        simulationInputController.setDirectManipulationExcludedObject(ball);
+        //square.rotation = Math.toRadians(45);
+        square.renderDetails = false;
+        physicsWorld.objects.add(square);
+        simulationInputController.setDirectManipulationExcludedObject(square);
+
+        PhysicsObject treeTrunk = new PhysicsObject(
+            -8.0, 6.95,
+            false,
+            2.0,
+            0.25,
+            Color.valueOf("a67c5b"),
+            true,
+            new ConvexPolygonShape(
+                new Vector2(-0.35, -1.2), new Vector2(0.35, -1.2),
+                new Vector2(0.35, 1.2), new Vector2(-0.35, 1.2)
+            )
+        );
+        treeTrunk.renderDetails = false;
+        physicsWorld.objects.add(treeTrunk);
+
+        treeLeaves = new PhysicsObject(
+            -8.0, 8.7,
+            false,
+            1.0,
+            0.25,
+            Color.valueOf("52b788"),
+            false,
+            new CircleShape(0.85),
+            new CircleShape(0.62, new Vector2(-0.72, -0.08)),
+            new CircleShape(0.7, new Vector2(0.68, 0.05)),
+            new CircleShape(0.7, new Vector2(-0.38, 0.68)),
+            new CircleShape(0.56, new Vector2(0.48, 0.73))
+        );
+        treeLeaves.renderDetails = false;
+        physicsWorld.objects.add(treeLeaves);
+
+        PhysicsObject seesaw = new PhysicsObject(
+            2.5, 1.25,
+            false,
+            5.0,
+            0.25,
+            Color.valueOf("a67c5b"),
+            true,
+            new ConvexPolygonShape(
+                new Vector2(-7.5, -0.4), new Vector2(5.5, -0.4),
+                new Vector2(5.5, 0.4), new Vector2(-7.5, 0.4)
+            )
+        );
+        seesaw.renderDetails = false;
+        physicsWorld.objects.add(seesaw);
 
         physicsWorld.addGeometry(new Geometry5().spawnObjects());
-        addVictoryArea(new VictoryArea(8, 0.2));
+        addVictoryArea(new VictoryArea(18.5, 1.5));
         simulationHistory.restore(physicsWorld);
+    }
+
+    private void startLevel() {
+        onSimulationStarted();
+        treeLeaves.applyImpulse(new Vector2(2.0, 5.0), treeLeaves.localToWorld(new Vector2(0.1, 0)));
     }
 }

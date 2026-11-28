@@ -1,105 +1,54 @@
-
 package br.edu.ufersa.thingsfall.screen.geometry;
 
+import br.edu.ufersa.thingsfall.common.DynamicArray;
 import br.edu.ufersa.thingsfall.math.Vector2;
 import com.badlogic.gdx.graphics.Color;
-import br.edu.ufersa.thingsfall.common.DynamicArray;
 
 public final class Geometry4 extends GeometryBase {
+    private static final Color ANCHOR_COLOR = Color.valueOf("f4a261");
 
     public Geometry4() {
-        this(Color.valueOf("a0a0a0"));
+        this(Color.valueOf("5c677d"));
     }
 
     public Geometry4(Color color) {
         super(color, DynamicArray.of(
-            // Roof: left slope
-            new Polygon(-22, 0, DynamicArray.of(
-                new Vector2(0, 0),
-                new Vector2(22, 13.1),
-                new Vector2(21.85, 13.35),
-                new Vector2(-0.15, 0.25)
+            // Seamless mitered 9-segment parabolic ramp (uniform 1.5 thickness)
+            new Polygon(-18.61, 15.22, DynamicArray.of(
+                new Vector2(0.0, 2.64), new Vector2(2.03, 0.0), new Vector2(3.19, 0.96), new Vector2(1.22, 3.52)
+            )),
+            new Polygon(-16.58, 12.97, DynamicArray.of(
+                new Vector2(0.0, 2.25), new Vector2(2.05, 0.0), new Vector2(3.11, 1.06), new Vector2(1.16, 3.21)
+            )),
+            new Polygon(-14.53, 11.11, DynamicArray.of(
+                new Vector2(0.0, 1.86), new Vector2(2.06, 0.0), new Vector2(3.00, 1.18), new Vector2(1.06, 2.92)
+            )),
+            new Polygon(-12.47, 9.66, DynamicArray.of(
+                new Vector2(0.0, 1.45), new Vector2(2.08, 0.0), new Vector2(2.86, 1.28), new Vector2(0.94, 2.63)
+            )),
+            new Polygon(-10.39, 8.60, DynamicArray.of(
+                new Vector2(0.0, 1.06), new Vector2(2.11, 0.0), new Vector2(2.67, 1.40), new Vector2(0.78, 2.34)
+            )),
+            new Polygon(-8.28, 7.96, DynamicArray.of(
+                new Vector2(0.0, 0.64), new Vector2(2.13, 0.0), new Vector2(2.43, 1.48), new Vector2(0.56, 2.04)
+            )),
+            new Polygon(-6.15, 7.75, DynamicArray.of(
+                new Vector2(0.0, 0.21), new Vector2(2.15, 0.0), new Vector2(2.15, 1.50), new Vector2(0.30, 1.69)
+            )),
+            new Polygon(-4.00, 7.75, DynamicArray.of(
+                new Vector2(0.0, 0.0), new Vector2(2.15, 0.21), new Vector2(1.85, 1.69), new Vector2(0.0, 1.50)
+            )),
+            new Polygon(-2.15, 7.96, DynamicArray.of(
+                new Vector2(0.30, 0.0), new Vector2(2.43, 0.64), new Vector2(1.87, 2.04), new Vector2(0.0, 1.48)
             )),
 
-            // Roof: right slope
-            /*
-            new Polygon(0, 0, DynamicArray.of(
-                new Vector2(22, 13.1),
-                new Vector2(22.15, 12.85),
-                new Vector2(0.15, 0),
-                new Vector2(0, 0.25)
-            )), */
+            // Circular caps on ramp ends only
+            new Circle(-18.0, 18.30, 0.75),
+            new Circle(0.0, 9.30, 0.75),
 
-            // Roof: horizontal base
-            new Polygon(-22, -0.25, DynamicArray.of(
-                new Vector2(0, 0),
-                new Vector2(44, 0),
-                new Vector2(44, 0.25),
-                new Vector2(0, 0.25)
-            )),
-
-            // Left exterior wall
-            new Polygon(-16.6, -26, DynamicArray.of(
-                new Vector2(0, 0),
-                new Vector2(0.3, 0),
-                new Vector2(0.3, 26),
-                new Vector2(0, 26)
-            )),
-
-            // Right exterior wall
-            new Polygon(16.8, -26, DynamicArray.of(
-                new Vector2(0, 0),
-                new Vector2(0.3, 0),
-                new Vector2(0.3, 26),
-                new Vector2(0, 26)
-            )),
-
-            // Attic circular window
-            new Circle(0, 5.4, 3.6),
-
-            // Window: vertical division
-            new Polygon(-0.15, 0.9, DynamicArray.of(
-                new Vector2(0, 0),
-                new Vector2(0.3, 0),
-                new Vector2(0.3, 9),
-                new Vector2(0, 9)
-            )),
-
-            // Window: horizontal division
-            new Polygon(-4.4, 5.25, DynamicArray.of(
-                new Vector2(0, 0),
-                new Vector2(8.8, 0),
-                new Vector2(8.8, 0.3),
-                new Vector2(0, 0.3)
-            )),
-
-            // Door: left side
-            new Polygon(-3.8, -26, DynamicArray.of(
-                new Vector2(0, 0),
-                new Vector2(0.3, 0),
-                new Vector2(0.3, 11.2),
-                new Vector2(0, 11.2)
-            )),
-
-            // Door: right side
-            new Polygon(3.1, -26, DynamicArray.of(
-                new Vector2(0, 0),
-                new Vector2(0.3, 0),
-                new Vector2(0.3, 11.2),
-                new Vector2(0, 11.2)
-            )),
-
-            // Door: upper horizontal edge
-            new Polygon(-3.8, -14.8, DynamicArray.of(
-                new Vector2(0, 0),
-                new Vector2(7.2, 0),
-                new Vector2(7.2, 0.3),
-                new Vector2(0, 0.3)
-            )),
-
-            // Door knob
-            new Circle(-2.65, -21.7, 0.75)
-
+            // Colored circular net anchors on the right
+            new Circle(10.0, 7.5, 1.0, ANCHOR_COLOR, true),
+            new Circle(5.0, 0.0, 1.0, ANCHOR_COLOR, true)
         ));
     }
 }

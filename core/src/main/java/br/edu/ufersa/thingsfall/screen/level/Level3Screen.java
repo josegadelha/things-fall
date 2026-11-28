@@ -25,8 +25,6 @@ public class Level3Screen extends LevelScreenBase {
 
         TextButton dragObjectButton = SimulationButtons.createDragObjectButton(skin, simulationInputController);
         TextButton impulseButton = SimulationButtons.createImpulseButton(skin, simulationInputController);
-        TextButton revoluteConstraintButton = SimulationButtons.createRevoluteConstraintButton(skin, simulationInputController);
-        TextButton impulseScalingButton = SimulationButtons.createImpulseScalingButton(skin, simulationInputController);
         TextButton startButton = SimulationButtons.createStartRestartButton(
             skin,
             physicsWorld,
@@ -37,30 +35,22 @@ public class Level3Screen extends LevelScreenBase {
 
         configureTools(
             dragObjectButton,
-            impulseButton,
-            revoluteConstraintButton
+            impulseButton
         );
 
         physicsOptionsTable.row().padTop(12);
-        physicsOptionsTable.add(impulseButton).width(300).height(50);
-        physicsOptionsTable.row().padTop(12);
-        physicsOptionsTable.add(impulseScalingButton).width(300).height(50);
-        physicsOptionsTable.row().padTop(12);
         physicsOptionsTable.add(dragObjectButton).width(300).height(50);
         physicsOptionsTable.row().padTop(12);
-        physicsOptionsTable.add(revoluteConstraintButton).width(300).height(50);
+        physicsOptionsTable.add(impulseButton).width(300).height(50);
 
         PhysicsObject ball = new PhysicsObject(
-            -11, 25,
+            -2.0, 8.0,
             false,
             1.0,
-            1.0,
+            0.25,
             Color.valueOf("a8d8b0"),
             true,
-            // body
             new CircleShape(0.5, new Vector2(0, 0)),
-
-            // 6 triangles: base on the circumference, tip toward the center
             new ConvexPolygonShape(new Vector2(0.4830, -0.1294), new Vector2(0.4830, 0.1294), new Vector2(0.15, 0.0)),
             new ConvexPolygonShape(new Vector2(0.3536, 0.3536), new Vector2(0.1294, 0.4830), new Vector2(0.075, 0.1299)),
             new ConvexPolygonShape(new Vector2(-0.1294, 0.4830), new Vector2(-0.3536, 0.3536), new Vector2(-0.075, 0.1299)),
@@ -73,7 +63,7 @@ public class Level3Screen extends LevelScreenBase {
         simulationInputController.setDirectManipulationExcludedObject(ball);
 
         physicsWorld.addGeometry(new Geometry3().spawnObjects());
-        addVictoryArea(new VictoryArea(7, 20.5));
+        addVictoryArea(new VictoryArea(2.5, 10));
         simulationHistory.restore(physicsWorld);
     }
 }
