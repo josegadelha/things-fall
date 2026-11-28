@@ -12,6 +12,7 @@ public final class SimulationHistory {
     private final Stack<WorldAction> undoStack = new Stack<>();
     private final Stack<WorldAction> redoStack = new Stack<>();
     private final StartingLayout startingLayout = new StartingLayout();
+    private final DynamicArray<PendingFlick> pendingFlicks = new DynamicArray<>();
 
     public boolean canUndo() {
         return !undoStack.isEmpty();
@@ -27,6 +28,24 @@ public final class SimulationHistory {
 
     public void addCircle(PhysicsWorld world, double x, double y, double radius, boolean isStatic) {
         execute(world, new CreateObjectAction(ObjectType.CIRCLE, x, y, radius, isStatic));
+    }
+
+    public void addFlick(PhysicsWorld world, PhysicsObject body, Vector2 start, Vector2 end, Vector2 impulse) {
+        int bodyIndex = world.objects.indexOf(body);
+        if (bodyIndex < 0 || body.isStatic) {
+            throw new IllegalArgumentException("Flick body must be a dynamic object in the physics world");
+        }
+        execute(world, new FlickAction(bodyIndex, body.worldToLocal(start), end.subtract(start), impulse));
+    }
+
+    public Iterable<PendingFlick> getPendingFlicks() {
+        return pendingFlicks;
+    }
+
+    public void applyPendingFlicks() {
+        for (PendingFlick flick : pendingFlicks) {
+            flick.body.applyImpulse(flick.impulse, flick.getStart());
+        }
     }
 
     public void addRevoluteConstraint(
@@ -75,6 +94,7 @@ public final class SimulationHistory {
 
     public void restore(PhysicsWorld world) {
         startingLayout.restoreLevelObjects(world);
+        pendingFlicks.clear();
 
         Stack<WorldAction> actionsToRestore = new Stack<>();
         while (!undoStack.isEmpty()) {
@@ -118,6 +138,54 @@ public final class SimulationHistory {
     private enum ObjectType {
         SQUARE,
         CIRCLE
+    }
+
+    public static final class PendingFlick {
+        private final PhysicsObject body;
+        private final Vector2 localStart;
+        private final Vector2 drag;
+        private final Vector2 impulse;
+
+        private PendingFlick(PhysicsObject body, Vector2 localStart, Vector2 drag, Vector2 impulse) {
+            this.body = body;
+            this.localStart = localStart;
+            this.drag = drag;
+            this.impulse = impulse;
+        }
+
+        public Vector2 getStart() {
+            return body.localToWorld(localStart);
+        }
+
+        public Vector2 getEnd() {
+            return getStart().add(drag);
+        }
+    }
+
+    private final class FlickAction implements WorldAction {
+        private final int bodyIndex;
+        private final Vector2 localStart;
+        private final Vector2 drag;
+        private final Vector2 impulse;
+        private PendingFlick flick;
+
+        private FlickAction(int bodyIndex, Vector2 localStart, Vector2 drag, Vector2 impulse) {
+            this.bodyIndex = bodyIndex;
+            this.localStart = localStart;
+            this.drag = drag;
+            this.impulse = new Vector2(impulse.x, impulse.y);
+        }
+
+        @Override
+        public void apply(PhysicsWorld world) {
+            flick = new PendingFlick(world.objects.get(bodyIndex), localStart, drag, impulse);
+            pendingFlicks.add(flick);
+        }
+
+        @Override
+        public void undo(PhysicsWorld world) {
+            pendingFlicks.remove(flick);
+        }
     }
 
     private static final class StartingLayout {

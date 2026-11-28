@@ -43,6 +43,7 @@ public class SimulationInputController {
     private final SimulationHistory history;
     private final InputProcessor inputProcessor;
     private final float worldUnitsPerPixel;
+    private final boolean deferFlicks;
 
     private Tool selectedTool = Tool.NONE;
     private boolean newObjectStatic;
@@ -66,13 +67,15 @@ public class SimulationInputController {
         OrthographicCamera camera,
         PhysicsWorld world,
         SimulationHistory history,
-        float worldUnitsPerPixel
+        float worldUnitsPerPixel,
+        boolean deferFlicks
     ) {
         this.viewport = viewport;
         this.camera = camera;
         this.world = world;
         this.history = history;
         this.worldUnitsPerPixel = worldUnitsPerPixel;
+        this.deferFlicks = deferFlicks;
         inputProcessor = createInputProcessor();
     }
 
@@ -308,6 +311,10 @@ public class SimulationInputController {
                 if (draggedPhysicsObject == null) {
                     return false;
                 }
+                if (draggedPhysicsObject.isStatic) {
+                    draggedPhysicsObject = null;
+                    return true;
+                }
 
                 impulseStart = worldPosition;
                 impulseEnd = worldPosition;
@@ -402,7 +409,11 @@ public class SimulationInputController {
                     Vector2 drag = getMouseWorldPosition(screenX, screenY).subtract(impulseStart);
                     Vector2 impulse = getImpulseForDrag(drag);
                     if (impulse.length() > 0) {
-                        draggedPhysicsObject.applyImpulse(impulse, impulseStart);
+                        if (deferFlicks) {
+                            history.addFlick(world, draggedPhysicsObject, impulseStart, impulseStart.add(drag), impulse);
+                        } else {
+                            draggedPhysicsObject.applyImpulse(impulse, impulseStart);
+                        }
                     }
                 }
 

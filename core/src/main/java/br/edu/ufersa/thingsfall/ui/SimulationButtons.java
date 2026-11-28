@@ -366,7 +366,7 @@ public class SimulationButtons {
         SimulationInputController inputController
     ) {
         return createToolButton(
-            "Apply impulse",
+            "Flick objects",
             SimulationInputController.Tool.APPLY_IMPULSE,
             skin,
             inputController
@@ -378,7 +378,7 @@ public class SimulationButtons {
         SimulationInputController inputController
     ) {
         return createToolButton(
-            "Create revolute joint",
+            "Connect objects",
             SimulationInputController.Tool.CREATE_REVOLUTE_CONSTRAINT,
             skin,
             inputController
@@ -403,7 +403,7 @@ public class SimulationButtons {
     private static String getImpulseScalingLabel(
         SimulationInputController inputController
     ) {
-        return "Impulse scaling: "
+        return "Flick scaling: "
             + (inputController.getImpulseScaling()
                 == SimulationInputController.ImpulseScaling.LINEAR
                     ? "Linear"

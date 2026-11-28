@@ -31,6 +31,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
@@ -118,7 +119,8 @@ public abstract class LevelScreenBase extends ScreenAdapter {
             simulationCamera,
             physicsWorld,
             simulationHistory,
-            WORLD_UNITS_PER_PIXEL
+            WORLD_UNITS_PER_PIXEL,
+            levelIndex >= 0
         );
         squareButton = SimulationButtons.createSquareButton(skin, simulationInputController);
         circleButton = SimulationButtons.createCircleButton(skin, simulationInputController);
@@ -151,7 +153,11 @@ public abstract class LevelScreenBase extends ScreenAdapter {
         panelStage.addActor(panelLayout);
 
         timerLabel = new Label("0.000 seconds", skin);
-        panelStage.addActor(timerLabel);
+        timerLabel.setAlignment(Align.center);
+        timerLabel.setWidth(PANEL_WIDTH);
+        if (levelIndex >= 0) {
+            panelStage.addActor(timerLabel);
+        }
 
         ScrollablePanel settingsPanel = new ScrollablePanel(
             panelStage,
@@ -162,11 +168,12 @@ public abstract class LevelScreenBase extends ScreenAdapter {
         );
         panelLayout.add(settingsPanel.getScrollPane())
             .width(PANEL_WIDTH)
+            .minHeight(0)
             .expandY()
             .fillY()
-            .padTop(PANEL_GAP)
             .padBottom(PANEL_GAP);
 
+        panelTable.padTop(PANEL_GAP);
         panelTable.add(navigationOptionsTable).width(300);
         panelTable.row().padTop(12);
         panelTable.add(shapeOptionsTable).width(300);
@@ -230,6 +237,8 @@ public abstract class LevelScreenBase extends ScreenAdapter {
 
     protected final void onSimulationStarted() {
         simulationHistory.saveStartingLayout();
+        simulationHistory.applyPendingFlicks();
+        simulationInputController.setSelectedTool(SimulationInputController.Tool.NONE);
         simulationStarted = true;
         setControlsDisabled(shapeOptionsTable);
         shapeSizeControl.setColor(1f, 1f, 1f, 0.4f);
@@ -314,6 +323,11 @@ public abstract class LevelScreenBase extends ScreenAdapter {
             simulationInputController.getRevoluteDragStart(),
             simulationInputController.getRevoluteDragEnd()
         );
+        if (!simulationStarted) {
+            for (SimulationHistory.PendingFlick flick : simulationHistory.getPendingFlicks()) {
+                impulseArrowRenderer.render(simulationCamera, flick.getStart(), flick.getEnd());
+            }
+        }
         impulseArrowRenderer.render(
             simulationCamera,
             simulationInputController.getImpulseStart(),
